@@ -110,25 +110,29 @@ public class Orchestrator {
      * 执行单个指令实例
      */
     private void executeDirectiveInstance(DirectiveInstance instance, ExecutionContext context) {
-        logger.debug("Executing directive instance: {}", instance.getType());
+        String directiveName = instance.getName();
+        String nameSpace = instance.getNameSpace();
+        String fullName = instance.getFullName();
+
+        logger.debug("Executing directive instance: {}", fullName);
 
         try {
             // 1. 检查条件
             if (instance.getCondition() != null && !instance.getCondition().isEmpty()) {
                 boolean shouldExecute = renderer.evaluateCondition(instance.getCondition(), context);
                 if (!shouldExecute) {
-                    logger.info("Skipping directive '{}' due to condition", instance.getType());
+                    logger.info("Skipping directive '{}' due to condition", fullName);
                     return;
                 }
             }
 
-            // 2. 获取指令
-            Directive directive = registry.get(instance.getType())
+            // 2. 获取指令（支持命名空间）
+            Directive directive = registry.get(directiveName, nameSpace)
                     .orElseThrow(() -> new DirectiveExecutionException(
-                            "Directive not found: " + instance.getType()));
+                            "Directive not found: " + fullName));
 
-            // 3. 渲染参数
-            Map<String, Object> renderedParams = renderParams(instance.getParams(), context);
+            // 3. 渲染参数（支持 payload 字段）
+            Map<String, Object> renderedParams = renderParams(instance.getPayload(), context);
 
             // 4. 应用默认值
             renderedParams = directive.getSchema().applyDefaults(renderedParams);
@@ -141,19 +145,19 @@ public class Orchestrator {
                 if (result.isSuccess()) {
                     context.setOutput(instance.getOutput(), result.getData());
                 } else {
-                    logger.warn("Directive '{}' failed, output not saved", instance.getType());
+                    logger.warn("Directive '{}' failed, output not saved", fullName);
                 }
             }
 
             // 7. 检查执行结果
             if (!result.isSuccess()) {
                 throw new DirectiveExecutionException(
-                        "Directive execution failed: " + instance.getType(),
+                        "Directive execution failed: " + fullName,
                         result.getError());
             }
 
         } catch (DirectiveExecutionException e) {
-            throw new RuntimeException("Failed to execute directive: " + instance.getType(), e);
+            throw new RuntimeException("Failed to execute directive: " + fullName, e);
         }
     }
 
