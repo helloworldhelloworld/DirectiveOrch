@@ -1,0 +1,65 @@
+{
+  "name": "new-format-workflow",
+  "description": "使用新格式的工作流示例",
+  "directives": [
+    {
+      "name": "log",
+      "payload": {
+        "message": "=== 开始工作流 ===",
+        "level": "info"
+      }
+    },
+    {
+      "name": "set",
+      "payload": {
+        "name": "userName",
+        "value": "Alice"
+      },
+      "output": "setUserName"
+    },
+    {
+      "name": "set",
+      "payload": {
+        "name": "age",
+        "value": 25
+      }
+    },
+    {
+      "name": "log",
+      "payload": {
+        "message": "用户: {{userName}}, 年龄: {{age}}",
+        "level": "info"
+      }
+    },
+    {
+      "name": "math",
+      "payload": {
+        "operation": "multiply",
+        "operands": [5, 10]
+      },
+      "output": "calculation"
+    },
+    {
+      "name": "log",
+      "payload": {
+        "message": "计算结果: {{outputs.calculation.result}}",
+        "level": "info"
+      }
+    },
+    {
+      "name": "log",
+      "payload": {
+        "message": "{{userName}} 是成年人",
+        "level": "info"
+      },
+      "condition": "age >= 18"
+    },
+    {
+      "name": "log",
+      "payload": {
+        "message": "=== 工作流完成 ===",
+        "level": "info"
+      }
+    }
+  ]
+}

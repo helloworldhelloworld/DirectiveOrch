@@ -1,0 +1,53 @@
+{
+  "name": "namespace-workflow",
+  "description": "使用命名空间隔离指令的工作流示例",
+  "directives": [
+    {
+      "name": "log",
+      "payload": {
+        "message": "=== 测试命名空间功能 ===",
+        "level": "info"
+      }
+    },
+    {
+      "name": "set",
+      "nameSpace": "module1",
+      "payload": {
+        "name": "data",
+        "value": "来自 module1"
+      },
+      "output": "module1SetResult"
+    },
+    {
+      "name": "set",
+      "nameSpace": "module2",
+      "payload": {
+        "name": "data",
+        "value": "来自 module2"
+      },
+      "output": "module2SetResult"
+    },
+    {
+      "name": "set",
+      "payload": {
+        "name": "globalData",
+        "value": "全局数据"
+      },
+      "output": "globalSetResult"
+    },
+    {
+      "name": "log",
+      "payload": {
+        "message": "全局数据: {{globalData}}",
+        "level": "info"
+      }
+    },
+    {
+      "name": "log",
+      "payload": {
+        "message": "=== 命名空间测试完成 ===",
+        "level": "info"
+      }
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "name": "data-processing-workflow",
+  "description": "从配置文件加载的数据处理工作流",
+  "directives": [
+    {
+      "type": "log",
+      "params": {
+        "message": "Starting data processing workflow...",
+        "level": "info"
+      }
+    },
+    {
+      "type": "set",
+      "params": {
+        "name": "dataSource",
+        "value": "production-db"
+      }
+    },
+    {
+      "type": "set",
+      "params": {
+        "name": "batchSize",
+        "value": "100"
+      }
+    },
+    {
+      "type": "log",
+      "params": {
+        "message": "Processing data from {{dataSource}} with batch size {{batchSize}}",
+        "level": "info"
+      }
+    },
+    {
+      "type": "http",
+      "params": {
+        "url": "https://api.example.com/data?source={{dataSource}}&limit={{batchSize}}",
+        "method": "GET"
+      },
+      "output": "fetchedData"
+    },
+    {
+      "type": "transform",
+      "params": {
+        "input": "{{output.fetchedData.data}}",
+        "mapping": {
+          "source": "url",
+          "method": "method",
+          "status": "status"
+        }
+      },
+      "output": "transformedData"
+    },
+    {
+      "type": "math",
+      "params": {
+        "operation": "multiply",
+        "operands": ["{{batchSize}}", "2"]
+      },
+      "output": "nextBatchSize"
+    },
+    {
+      "type": "log",
+      "params": {
+        "message": "Next batch size will be: {{output.nextBatchSize.result}}",
+        "level": "info"
+      }
+    },
+    {
+      "type": "log",
+      "params": {
+        "message": "Workflow completed successfully!",
+        "level": "info"
+      },
+      "condition": "outputs.fetchedData.status === 200"
+    }
+  ]
+}
